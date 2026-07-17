@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Моя страница</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Простая страница на GitHub Pages</h1>
+
+  <p>Введите число:</p>
+  <input id="numberInput" type="number" />
+
+  <button onclick="checkNumber()">Проверить</button>
+
+  <div id="result"></div>
+
+  <script>
+    function checkNumber() {
+      const value = Number(document.getElementById('numberInput').value);
+      const result = document.getElementById('result');
+
+      if (value > 10) {
+        result.textContent = 'Число больше 10';
+        result.style.color = 'green';
+      } else if (value === 10) {
+        result.textContent = 'Число равно 10';
+        result.style.color = 'orange';
+      } else {
+        result.textContent = 'Число меньше 10';
+        result.style.color = 'red';
+      }
+    }
+  </script>
+</body>
+</html>
