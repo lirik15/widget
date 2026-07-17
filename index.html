@@ -13,48 +13,52 @@
 
     body {
       margin: 0;
-      padding: 24px;
+      padding: 16px;
       font-family: Arial, sans-serif;
       background: #f4f6f8;
       color: #222;
     }
 
     .container {
+      width: 100%;
       max-width: 1200px;
       margin: 0 auto;
       background: #ffffff;
-      padding: 24px;
+      padding: 20px;
       border-radius: 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
     h1 {
       margin-top: 0;
-      font-size: 28px;
+      margin-bottom: 10px;
+      font-size: 24px;
     }
 
     .description {
-      margin-bottom: 20px;
-      line-height: 1.5;
+      margin-bottom: 16px;
+      line-height: 1.4;
       color: #555;
+      font-size: 14px;
     }
 
     .table-wrapper {
-      overflow-x: auto;
-      margin-bottom: 24px;
+      width: 100%;
+      margin-bottom: 20px;
     }
 
     table {
       width: 100%;
-      min-width: 900px;
+      table-layout: fixed;
       border-collapse: collapse;
     }
 
     th,
     td {
       border: 1px solid #d8dee4;
-      padding: 10px;
+      padding: 6px 4px;
       text-align: center;
+      font-size: 12px;
     }
 
     th {
@@ -62,24 +66,23 @@
       font-weight: 600;
     }
 
-    td:first-child,
-    th:first-child {
-      position: sticky;
-      left: 0;
+    th:first-child,
+    td:first-child {
+      width: 120px;
       background: #f0f3f6;
-      z-index: 1;
       font-weight: 600;
-      min-width: 180px;
       text-align: left;
+      font-size: 12px;
     }
 
     input[type="number"] {
-      width: 80px;
-      padding: 8px;
+      width: 100%;
+      max-width: 52px;
+      padding: 5px 3px;
       border: 1px solid #c9d1d9;
-      border-radius: 6px;
+      border-radius: 5px;
       text-align: center;
-      font-size: 14px;
+      font-size: 12px;
     }
 
     input[type="number"]:focus {
@@ -91,16 +94,16 @@
     .buttons {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     button {
       border: none;
-      padding: 12px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
     }
 
@@ -124,7 +127,7 @@
 
     .result {
       display: none;
-      padding: 20px;
+      padding: 18px;
       background: #f8fafc;
       border: 1px solid #d8dee4;
       border-radius: 12px;
@@ -161,6 +164,36 @@
       font-weight: 700;
     }
 
+    .legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #57606a;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-color.worked {
+      background: #2da44e;
+    }
+
+    .legend-color.planned {
+      background: #8c959f;
+    }
+
     .progress-wrapper {
       width: 100%;
       height: 34px;
@@ -169,14 +202,21 @@
       overflow: hidden;
       position: relative;
       margin-top: 12px;
+      display: flex;
     }
 
-    .progress-bar {
+    .progress-worked {
       height: 100%;
       width: 0%;
       background: #2da44e;
       transition: width 0.4s ease;
-      border-radius: 999px;
+    }
+
+    .progress-planned {
+      height: 100%;
+      width: 0%;
+      background: #8c959f;
+      transition: width 0.4s ease;
     }
 
     .progress-text {
@@ -187,12 +227,13 @@
       justify-content: center;
       font-weight: 700;
       color: #1f2328;
+      font-size: 14px;
     }
 
     .status {
       margin-top: 14px;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
     }
 
     .status.success {
@@ -210,21 +251,75 @@
       line-height: 1.5;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 900px) {
       body {
-        padding: 12px;
+        padding: 8px;
       }
 
       .container {
-        padding: 16px;
+        padding: 12px;
+        border-radius: 10px;
       }
 
       h1 {
-        font-size: 22px;
+        font-size: 20px;
+      }
+
+      .description {
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        padding: 4px 2px;
+        font-size: 10px;
+      }
+
+      th:first-child,
+      td:first-child {
+        width: 88px;
+        font-size: 10px;
       }
 
       input[type="number"] {
-        width: 70px;
+        max-width: 40px;
+        padding: 4px 2px;
+        font-size: 10px;
+      }
+
+      button {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 18px;
+      }
+
+      th,
+      td {
+        font-size: 9px;
+      }
+
+      th:first-child,
+      td:first-child {
+        width: 76px;
+        font-size: 9px;
+      }
+
+      input[type="number"] {
+        max-width: 34px;
+        font-size: 9px;
+      }
+
+      .result-card-value {
+        font-size: 20px;
+      }
+
+      .progress-text {
+        font-size: 12px;
       }
     }
   </style>
@@ -236,8 +331,7 @@
 
     <div class="description">
       Нужно отработать <strong>80 или более часов</strong> за 14 дней.
-      Для каждого дня можно указать запланированные и/или отработанные часы.
-      Если в одном дне заполнены и план, и факт, то в расчёт идёт
+      Если в одном дне заполнены и план, и факт, в расчёт идёт
       <strong>только отработанное время</strong>.
     </div>
 
@@ -246,26 +340,26 @@
         <thead>
           <tr>
             <th>Показатель</th>
-            <th>День 1</th>
-            <th>День 2</th>
-            <th>День 3</th>
-            <th>День 4</th>
-            <th>День 5</th>
-            <th>День 6</th>
-            <th>День 7</th>
-            <th>День 8</th>
-            <th>День 9</th>
-            <th>День 10</th>
-            <th>День 11</th>
-            <th>День 12</th>
-            <th>День 13</th>
-            <th>День 14</th>
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th>5</th>
+            <th>6</th>
+            <th>7</th>
+            <th>8</th>
+            <th>9</th>
+            <th>10</th>
+            <th>11</th>
+            <th>12</th>
+            <th>13</th>
+            <th>14</th>
           </tr>
         </thead>
 
         <tbody>
           <tr>
-            <td>Запланировано, часов</td>
+            <td>План</td>
             <td><input class="planned" type="number" min="0" step="0.5" data-day="1"></td>
             <td><input class="planned" type="number" min="0" step="0.5" data-day="2"></td>
             <td><input class="planned" type="number" min="0" step="0.5" data-day="3"></td>
@@ -283,7 +377,7 @@
           </tr>
 
           <tr>
-            <td>Отработано, часов</td>
+            <td>Факт</td>
             <td><input class="worked" type="number" min="0" step="0.5" data-day="1"></td>
             <td><input class="worked" type="number" min="0" step="0.5" data-day="2"></td>
             <td><input class="worked" type="number" min="0" step="0.5" data-day="3"></td>
@@ -316,32 +410,45 @@
     <div id="result" class="result">
       <div class="result-row">
         <div class="result-card">
-          <div class="result-card-title">Учтено часов</div>
-          <div id="totalHours" class="result-card-value">0</div>
+          <div class="result-card-title">Отработано</div>
+          <div id="workedHours" class="result-card-value">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-card-title">Запланировано</div>
+          <div id="plannedHours" class="result-card-value">0</div>
         </div>
 
         <div class="result-card">
           <div class="result-card-title">Цель</div>
           <div class="result-card-value">80</div>
         </div>
+      </div>
 
-        <div class="result-card">
-          <div class="result-card-title">Осталось до цели</div>
-          <div id="remainingHours" class="result-card-value">80</div>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-color worked"></span>
+          Отработано
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color planned"></span>
+          Запланировано
         </div>
       </div>
 
       <div class="progress-wrapper">
-        <div id="progressBar" class="progress-bar"></div>
+        <div id="progressWorked" class="progress-worked"></div>
+        <div id="progressPlanned" class="progress-planned"></div>
         <div id="progressText" class="progress-text">0%</div>
       </div>
 
       <div id="status" class="status"></div>
 
       <div class="note">
-        Правило расчёта: для каждого дня сначала проверяется отработанное время.
-        Если оно указано, используется оно. Если отработанное время не указано,
-        но указано запланированное, используется запланированное.
+        Если за день есть отработанное время, оно учитывается как выполненное.
+        План за этот же день игнорируется. Если факта нет, но есть план,
+        он учитывается как запланированное время.
       </div>
     </div>
   </div>
@@ -369,7 +476,8 @@
     }
 
     function calculateProgress() {
-      let total = 0;
+      let workedTotal = 0;
+      let plannedTotal = 0;
 
       for (let day = 1; day <= DAYS_COUNT; day++) {
         const plannedInput = document.querySelector(`.planned[data-day="${day}"]`);
@@ -379,36 +487,57 @@
         const workedHours = getNumberValue(workedInput);
 
         /*
-          Главное правило:
-          если за день есть отработанное время, учитываем только его.
-          План в этот день игнорируется.
+          Правило:
+          если есть факт — учитываем его как выполненное время.
+          План за этот день не учитываем.
+          Если факта нет, но есть план — учитываем план.
         */
         if (workedHours !== null) {
-          total += workedHours;
+          workedTotal += workedHours;
         } else if (plannedHours !== null) {
-          total += plannedHours;
+          plannedTotal += plannedHours;
         }
       }
 
-      const progressPercent = Math.min((total / TARGET_HOURS) * 100, 100);
-      const realPercent = (total / TARGET_HOURS) * 100;
-      const remaining = Math.max(TARGET_HOURS - total, 0);
+      const total = workedTotal + plannedTotal;
+
+      let workedPercent = (workedTotal / TARGET_HOURS) * 100;
+      let plannedPercent = (plannedTotal / TARGET_HOURS) * 100;
+
+      /*
+        На прогресс-баре максимум 100%.
+        Если сумма больше 80 часов, обрезаем визуальную длину,
+        но сами часы показываем реальными.
+      */
+      if (workedPercent > 100) {
+        workedPercent = 100;
+        plannedPercent = 0;
+      } else if (workedPercent + plannedPercent > 100) {
+        plannedPercent = 100 - workedPercent;
+      }
+
+      const totalPercent = (total / TARGET_HOURS) * 100;
 
       document.getElementById('result').classList.add('visible');
 
-      document.getElementById('totalHours').textContent = formatHours(total);
-      document.getElementById('remainingHours').textContent = formatHours(remaining);
+      document.getElementById('workedHours').textContent = formatHours(workedTotal);
+      document.getElementById('plannedHours').textContent = formatHours(plannedTotal);
 
-      document.getElementById('progressBar').style.width = progressPercent + '%';
-      document.getElementById('progressText').textContent = realPercent.toFixed(1) + '%';
+      document.getElementById('progressWorked').style.width = workedPercent + '%';
+      document.getElementById('progressPlanned').style.width = plannedPercent + '%';
+
+      document.getElementById('progressText').textContent = totalPercent.toFixed(1) + '%';
 
       const status = document.getElementById('status');
 
-      if (total >= TARGET_HOURS) {
-        status.textContent = 'Цель выполнена: отработано 80 часов или больше.';
+      if (workedTotal >= TARGET_HOURS) {
+        status.textContent = 'Цель выполнена по фактически отработанному времени.';
         status.className = 'status success';
+      } else if (total >= TARGET_HOURS) {
+        status.textContent = 'По плану цель достигается, но фактически ещё не выполнена.';
+        status.className = 'status warning';
       } else {
-        status.textContent = 'Цель пока не выполнена.';
+        status.textContent = 'Цель пока не достигнута даже с учётом плана.';
         status.className = 'status warning';
       }
     }
@@ -421,10 +550,14 @@
       });
 
       document.getElementById('result').classList.remove('visible');
-      document.getElementById('progressBar').style.width = '0%';
+
+      document.getElementById('workedHours').textContent = '0';
+      document.getElementById('plannedHours').textContent = '0';
+
+      document.getElementById('progressWorked').style.width = '0%';
+      document.getElementById('progressPlanned').style.width = '0%';
       document.getElementById('progressText').textContent = '0%';
-      document.getElementById('totalHours').textContent = '0';
-      document.getElementById('remainingHours').textContent = '80';
+
       document.getElementById('status').textContent = '';
     }
   </script>
