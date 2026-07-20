@@ -287,16 +287,40 @@
 
     .status {
       margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 17px;
     }
 
-    .status.success {
-      color: #1a7f37;
+    .status.blue {
+      background: #ddf4ff;
+      color: #0969da;
+      border: 1px solid #54aeef;
     }
 
-    .status.warning {
-      color: #bf8700;
+    .status.red {
+      background: #ffebe9;
+      color: #cf222e;
+      border: 1px solid #ff8182;
+    }
+
+    .status.gray {
+      background: #f6f8fa;
+      color: #57606a;
+      border: 1px solid #d8dee4;
+    }
+
+    .status.green {
+      background: #dafbe1;
+      color: #1a7f37;
+      border: 1px solid #4ac26b;
+    }
+
+    .status.yellow {
+      background: #fff8c5;
+      color: #9a6700;
+      border: 1px solid #d4a72c;
     }
 
     .note {
@@ -572,6 +596,16 @@
         </div>
 
         <div class="result-card">
+          <div class="result-card-title">Прогноз с учётом пауз</div>
+          <div id="forecastHours" class="result-card-value">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-card-title">Ожидаемый темп</div>
+          <div id="expectedHours" class="result-card-value">0</div>
+        </div>
+
+        <div class="result-card">
           <div class="result-card-title">Цель</div>
           <div class="result-card-value">80</div>
         </div>
@@ -598,10 +632,11 @@
       <div id="status" class="status"></div>
 
       <div class="note">
-        Если выбран «До начала периода», все часы считаются запланированными.
-        Если выбран день 1–14, все часы до выбранного дня включительно
-        считаются выполненными, а все часы после выбранного дня —
-        запланированными.
+        Прогноз считается по формуле:
+        <strong>h_forecast = h_done + h_planned × 0.9</strong>.
+        Коэффициент 0.9 учитывает возможные паузы.
+        Ожидаемый темп:
+        <strong>h_expected = 80 × d_passed / 14</strong>.
       </div>
     </div>
   </div>
@@ -609,6 +644,12 @@
   <script>
     const TARGET_HOURS = 80;
     const DAYS_COUNT = 14;
+
+    /*
+      Максимальное количество часов, которое человек может отработать в день.
+      При необходимости поменяйте значение.
+    */
+    const H_MAX = 12;
 
     function getNumberValue(input) {
       if (!input || input.value === '') {
@@ -638,41 +679,41 @@
       return Number(selected.value);
     }
 
+    function setStatus(text, colorClass) {
+      const status = document.getElementById('status');
+
+      status.textContent = text;
+      status.className = 'status ' + colorClass;
+    }
+
     function calculateProgress() {
       const currentDay = getCurrentDay();
 
-      let workedTotal = 0;
-      let plannedTotal = 0;
+      let h_done = 0;
+      let h_planned = 0;
 
       for (let day = 1; day <= DAYS_COUNT; day++) {
         const input = document.querySelector(`.hours[data-day="${day}"]`);
         const hours = getNumberValue(input);
 
-        /*
-          currentDay = 0 означает "до начала периода".
-          Тогда все часы считаются запланированными.
-
-          Если выбран день 1–14:
-          day <= currentDay — выполнено.
-          day > currentDay — запланировано.
-        */
         if (currentDay > 0 && day <= currentDay) {
-          workedTotal += hours;
+          h_done += hours;
         } else {
-          plannedTotal += hours;
+          h_planned += hours;
         }
       }
 
-      const total = workedTotal + plannedTotal;
+      const d_passed = currentDay;
+      const d_rest = DAYS_COUNT - d_passed;
 
-      let workedPercent = (workedTotal / TARGET_HOURS) * 100;
-      let plannedPercent = (plannedTotal / TARGET_HOURS) * 100;
+      const h_expected = TARGET_HOURS * (d_passed / DAYS_COUNT);
+      const h_forecast = h_done + h_planned * 0.9;
 
-      /*
-        На шкале максимум 100%.
-        Если суммарно больше 80 часов, визуально обрезаем,
-        но реальные значения часов отображаем без обрезки.
-      */
+      const total = h_done + h_planned;
+
+      let workedPercent = (h_done / TARGET_HOURS) * 100;
+      let plannedPercent = (h_planned / TARGET_HOURS) * 100;
+
       if (workedPercent > 100) {
         workedPercent = 100;
         plannedPercent = 0;
@@ -684,25 +725,46 @@
 
       document.getElementById('result').classList.add('visible');
 
-      document.getElementById('workedHours').textContent = formatHours(workedTotal);
-      document.getElementById('plannedHours').textContent = formatHours(plannedTotal);
+      document.getElementById('workedHours').textContent = formatHours(h_done);
+      document.getElementById('plannedHours').textContent = formatHours(h_planned);
+      document.getElementById('forecastHours').textContent = formatHours(h_forecast);
+      document.getElementById('expectedHours').textContent = formatHours(h_expected);
 
       document.getElementById('progressWorked').style.width = workedPercent + '%';
       document.getElementById('progressPlanned').style.width = plannedPercent + '%';
 
       document.getElementById('progressText').textContent = totalPercent.toFixed(1) + '%';
 
-      const status = document.getElementById('status');
+      /*
+        Условия статуса:
 
-      if (workedTotal >= TARGET_HOURS) {
-        status.textContent = 'Цель выполнена по фактически выполненным часам.';
-        status.className = 'status success';
-      } else if (total >= TARGET_HOURS) {
-        status.textContent = 'По общему плану цель достигается, но фактически ещё не выполнена.';
-        status.className = 'status warning';
+        h_done >= 80
+          Выполнил план, синий
+
+        h_max * d_rest + h_done < 80
+          Не выполнит план, красный
+
+        d_passed <= 3 && h_forecast < 30
+          Запланируй слоты, серый
+
+        h_forecast >= h_expected * 0.9 && h_forecast < 80
+          Все хорошо, зеленый
+
+        h_forecast < h_expected * 0.9 && h_forecast >= h_expected * 0.6
+          Надо поднажать, желтый
+      */
+      if (h_done >= TARGET_HOURS) {
+        setStatus('Выполнил план', 'blue');
+      } else if (H_MAX * d_rest + h_done < TARGET_HOURS) {
+        setStatus('Не выполнит план', 'red');
+      } else if (d_passed <= 3 && h_forecast < 30) {
+        setStatus('Запланируй слоты', 'gray');
+      } else if (h_forecast >= h_expected * 0.9 && h_forecast < TARGET_HOURS) {
+        setStatus('Все хорошо', 'green');
+      } else if (h_forecast < h_expected * 0.9 && h_forecast >= h_expected * 0.6) {
+        setStatus('Надо поднажать', 'yellow');
       } else {
-        status.textContent = 'Цель пока не достигнута даже с учётом запланированных часов.';
-        status.className = 'status warning';
+        setStatus('Высокий риск не выполнить план', 'red');
       }
     }
 
@@ -719,12 +781,15 @@
 
       document.getElementById('workedHours').textContent = '0';
       document.getElementById('plannedHours').textContent = '0';
+      document.getElementById('forecastHours').textContent = '0';
+      document.getElementById('expectedHours').textContent = '0';
 
       document.getElementById('progressWorked').style.width = '0%';
       document.getElementById('progressPlanned').style.width = '0%';
       document.getElementById('progressText').textContent = '0%';
 
       document.getElementById('status').textContent = '';
+      document.getElementById('status').className = 'status';
     }
   </script>
 </body>
