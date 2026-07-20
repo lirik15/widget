@@ -91,6 +91,61 @@
       box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15);
     }
 
+    .day-radio {
+      display: none;
+    }
+
+    .day-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #8c959f;
+      cursor: pointer;
+      background: #ffffff;
+      color: transparent;
+      margin: 0 auto;
+    }
+
+    .day-radio:checked + .day-label {
+      border-color: #0969da;
+      background: #0969da;
+    }
+
+    .day-radio:checked + .day-label::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: block;
+    }
+
+    .before-period {
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid #d8dee4;
+      border-radius: 10px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .before-period input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .before-period label {
+      cursor: pointer;
+      user-select: none;
+    }
+
     .buttons {
       display: flex;
       flex-wrap: wrap;
@@ -287,6 +342,16 @@
         font-size: 10px;
       }
 
+      .day-label {
+        width: 18px;
+        height: 18px;
+      }
+
+      .day-radio:checked + .day-label::after {
+        width: 6px;
+        height: 6px;
+      }
+
       button {
         padding: 9px 12px;
         font-size: 13px;
@@ -314,12 +379,28 @@
         font-size: 9px;
       }
 
+      .day-label {
+        width: 16px;
+        height: 16px;
+        border-width: 1px;
+      }
+
+      .day-radio:checked + .day-label::after {
+        width: 6px;
+        height: 6px;
+      }
+
       .result-card-value {
         font-size: 20px;
       }
 
       .progress-text {
         font-size: 12px;
+      }
+
+      .before-period {
+        font-size: 12px;
+        padding: 10px;
       }
     }
   </style>
@@ -331,8 +412,23 @@
 
     <div class="description">
       Нужно отработать <strong>80 или более часов</strong> за 14 дней.
-      Если в одном дне заполнены и план, и факт, в расчёт идёт
-      <strong>только отработанное время</strong>.
+      Укажите часы по дням и выберите текущий день.
+      Все значения слева от текущего дня и под ним считаются
+      <strong>выполненными</strong>, а все значения справа —
+      <strong>запланированными</strong>.
+    </div>
+
+    <div class="before-period">
+      <input
+        id="beforePeriod"
+        type="radio"
+        name="currentDay"
+        value="0"
+        checked
+      >
+      <label for="beforePeriod">
+        До начала периода — все часы считаются запланированными
+      </label>
     </div>
 
     <div class="table-wrapper">
@@ -359,39 +455,95 @@
 
         <tbody>
           <tr>
-            <td>План</td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="1"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="2"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="3"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="4"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="5"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="6"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="7"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="8"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="9"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="10"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="11"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="12"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="13"></td>
-            <td><input class="planned" type="number" min="0" step="0.5" data-day="14"></td>
+            <td>Часы</td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="1"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="2"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="3"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="4"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="5"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="6"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="7"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="8"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="9"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="10"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="11"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="12"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="13"></td>
+            <td><input class="hours" type="number" min="0" step="0.5" data-day="14"></td>
           </tr>
 
           <tr>
-            <td>Факт</td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="1"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="2"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="3"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="4"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="5"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="6"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="7"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="8"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="9"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="10"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="11"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="12"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="13"></td>
-            <td><input class="worked" type="number" min="0" step="0.5" data-day="14"></td>
+            <td>Текущий день</td>
+
+            <td>
+              <input id="day1" class="day-radio" type="radio" name="currentDay" value="1">
+              <label class="day-label" for="day1"></label>
+            </td>
+
+            <td>
+              <input id="day2" class="day-radio" type="radio" name="currentDay" value="2">
+              <label class="day-label" for="day2"></label>
+            </td>
+
+            <td>
+              <input id="day3" class="day-radio" type="radio" name="currentDay" value="3">
+              <label class="day-label" for="day3"></label>
+            </td>
+
+            <td>
+              <input id="day4" class="day-radio" type="radio" name="currentDay" value="4">
+              <label class="day-label" for="day4"></label>
+            </td>
+
+            <td>
+              <input id="day5" class="day-radio" type="radio" name="currentDay" value="5">
+              <label class="day-label" for="day5"></label>
+            </td>
+
+            <td>
+              <input id="day6" class="day-radio" type="radio" name="currentDay" value="6">
+              <label class="day-label" for="day6"></label>
+            </td>
+
+            <td>
+              <input id="day7" class="day-radio" type="radio" name="currentDay" value="7">
+              <label class="day-label" for="day7"></label>
+            </td>
+
+            <td>
+              <input id="day8" class="day-radio" type="radio" name="currentDay" value="8">
+              <label class="day-label" for="day8"></label>
+            </td>
+
+            <td>
+              <input id="day9" class="day-radio" type="radio" name="currentDay" value="9">
+              <label class="day-label" for="day9"></label>
+            </td>
+
+            <td>
+              <input id="day10" class="day-radio" type="radio" name="currentDay" value="10">
+              <label class="day-label" for="day10"></label>
+            </td>
+
+            <td>
+              <input id="day11" class="day-radio" type="radio" name="currentDay" value="11">
+              <label class="day-label" for="day11"></label>
+            </td>
+
+            <td>
+              <input id="day12" class="day-radio" type="radio" name="currentDay" value="12">
+              <label class="day-label" for="day12"></label>
+            </td>
+
+            <td>
+              <input id="day13" class="day-radio" type="radio" name="currentDay" value="13">
+              <label class="day-label" for="day13"></label>
+            </td>
+
+            <td>
+              <input id="day14" class="day-radio" type="radio" name="currentDay" value="14">
+              <label class="day-label" for="day14"></label>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -410,7 +562,7 @@
     <div id="result" class="result">
       <div class="result-row">
         <div class="result-card">
-          <div class="result-card-title">Отработано</div>
+          <div class="result-card-title">Выполнено</div>
           <div id="workedHours" class="result-card-value">0</div>
         </div>
 
@@ -428,7 +580,7 @@
       <div class="legend">
         <div class="legend-item">
           <span class="legend-color worked"></span>
-          Отработано
+          Выполнено
         </div>
 
         <div class="legend-item">
@@ -446,9 +598,10 @@
       <div id="status" class="status"></div>
 
       <div class="note">
-        Если за день есть отработанное время, оно учитывается как выполненное.
-        План за этот же день игнорируется. Если факта нет, но есть план,
-        он учитывается как запланированное время.
+        Если выбран «До начала периода», все часы считаются запланированными.
+        Если выбран день 1–14, все часы до выбранного дня включительно
+        считаются выполненными, а все часы после выбранного дня —
+        запланированными.
       </div>
     </div>
   </div>
@@ -459,13 +612,13 @@
 
     function getNumberValue(input) {
       if (!input || input.value === '') {
-        return null;
+        return 0;
       }
 
       const value = Number(input.value);
 
       if (Number.isNaN(value) || value < 0) {
-        return null;
+        return 0;
       }
 
       return value;
@@ -475,27 +628,38 @@
       return Number.isInteger(value) ? String(value) : value.toFixed(1);
     }
 
+    function getCurrentDay() {
+      const selected = document.querySelector('input[name="currentDay"]:checked');
+
+      if (!selected) {
+        return 0;
+      }
+
+      return Number(selected.value);
+    }
+
     function calculateProgress() {
+      const currentDay = getCurrentDay();
+
       let workedTotal = 0;
       let plannedTotal = 0;
 
       for (let day = 1; day <= DAYS_COUNT; day++) {
-        const plannedInput = document.querySelector(`.planned[data-day="${day}"]`);
-        const workedInput = document.querySelector(`.worked[data-day="${day}"]`);
-
-        const plannedHours = getNumberValue(plannedInput);
-        const workedHours = getNumberValue(workedInput);
+        const input = document.querySelector(`.hours[data-day="${day}"]`);
+        const hours = getNumberValue(input);
 
         /*
-          Правило:
-          если есть факт — учитываем его как выполненное время.
-          План за этот день не учитываем.
-          Если факта нет, но есть план — учитываем план.
+          currentDay = 0 означает "до начала периода".
+          Тогда все часы считаются запланированными.
+
+          Если выбран день 1–14:
+          day <= currentDay — выполнено.
+          day > currentDay — запланировано.
         */
-        if (workedHours !== null) {
-          workedTotal += workedHours;
-        } else if (plannedHours !== null) {
-          plannedTotal += plannedHours;
+        if (currentDay > 0 && day <= currentDay) {
+          workedTotal += hours;
+        } else {
+          plannedTotal += hours;
         }
       }
 
@@ -505,9 +669,9 @@
       let plannedPercent = (plannedTotal / TARGET_HOURS) * 100;
 
       /*
-        На прогресс-баре максимум 100%.
-        Если сумма больше 80 часов, обрезаем визуальную длину,
-        но сами часы показываем реальными.
+        На шкале максимум 100%.
+        Если суммарно больше 80 часов, визуально обрезаем,
+        но реальные значения часов отображаем без обрезки.
       */
       if (workedPercent > 100) {
         workedPercent = 100;
@@ -531,13 +695,13 @@
       const status = document.getElementById('status');
 
       if (workedTotal >= TARGET_HOURS) {
-        status.textContent = 'Цель выполнена по фактически отработанному времени.';
+        status.textContent = 'Цель выполнена по фактически выполненным часам.';
         status.className = 'status success';
       } else if (total >= TARGET_HOURS) {
-        status.textContent = 'По плану цель достигается, но фактически ещё не выполнена.';
+        status.textContent = 'По общему плану цель достигается, но фактически ещё не выполнена.';
         status.className = 'status warning';
       } else {
-        status.textContent = 'Цель пока не достигнута даже с учётом плана.';
+        status.textContent = 'Цель пока не достигнута даже с учётом запланированных часов.';
         status.className = 'status warning';
       }
     }
@@ -548,6 +712,8 @@
       inputs.forEach(input => {
         input.value = '';
       });
+
+      document.getElementById('beforePeriod').checked = true;
 
       document.getElementById('result').classList.remove('visible');
 
