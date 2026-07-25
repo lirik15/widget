@@ -596,13 +596,18 @@
         </div>
 
         <div class="result-card">
-          <div class="result-card-title">Прогноз с учётом пауз</div>
+          <div class="result-card-title">Прогноз</div>
           <div id="forecastHours" class="result-card-value">0</div>
         </div>
 
         <div class="result-card">
           <div class="result-card-title">Ожидаемый темп</div>
           <div id="expectedHours" class="result-card-value">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-card-title">Осталось до плана</div>
+          <div id="leftToCommitHours" class="result-card-value">80</div>
         </div>
 
         <div class="result-card">
@@ -632,24 +637,24 @@
       <div id="status" class="status"></div>
 
       <div class="note">
-        Прогноз считается по формуле:
-        <strong>h_forecast = h_done + h_planned × 0.9</strong>.
-        Коэффициент 0.9 учитывает возможные паузы.
+        Используемая формула прогноза:
+        <strong>forecast_hours = planned_hours + completed_hours × 0.9</strong>.
         Ожидаемый темп:
-        <strong>h_expected = 80 × d_passed / 14</strong>.
+        <strong>expected_hours = 80 × passed_days / 14</strong>.
       </div>
     </div>
   </div>
 
   <script>
-    const TARGET_HOURS = 80;
-    const DAYS_COUNT = 14;
+    const COMMITMENT_HOURS = 80;
+    const INTERVAL_DURATION_DAYS = 14;
 
-    /*
-      Максимальное количество часов, которое человек может отработать в день.
-      При необходимости поменяйте значение.
-    */
-    const H_MAX = 12;
+    const MAX_ALLOWED_HOURS = 12;
+
+    const PAUSES_CORRECTION = 0.9;
+    const PLAN_SLOTS_DAYS = 3;
+    const PLAN_SLOTS_THRESHOLD_HOURS = 30;
+    const EXPECTED_HOURS_CORRECTION = 0.9;
 
     function getNumberValue(input) {
       if (!input || input.value === '') {
@@ -689,30 +694,40 @@
     function calculateProgress() {
       const currentDay = getCurrentDay();
 
-      let h_done = 0;
-      let h_planned = 0;
+      let completed_hours = 0;
+      let planned_hours = 0;
 
-      for (let day = 1; day <= DAYS_COUNT; day++) {
+      for (let day = 1; day <= INTERVAL_DURATION_DAYS; day++) {
         const input = document.querySelector(`.hours[data-day="${day}"]`);
         const hours = getNumberValue(input);
 
         if (currentDay > 0 && day <= currentDay) {
-          h_done += hours;
+          completed_hours += hours;
         } else {
-          h_planned += hours;
+          planned_hours += hours;
         }
       }
 
-      const d_passed = currentDay;
-      const d_rest = DAYS_COUNT - d_passed;
+      const interval_duration_days = INTERVAL_DURATION_DAYS;
+      const passed_days = currentDay;
+      const left_days = interval_duration_days - passed_days;
 
-      const h_expected = TARGET_HOURS * (d_passed / DAYS_COUNT);
-      const h_forecast = h_done + h_planned * 0.9;
+      const left_to_commit_hours = COMMITMENT_HOURS - completed_hours;
 
-      const total = h_done + h_planned;
+      /*
+        Формула по вашей C++-схеме:
 
-      let workedPercent = (h_done / TARGET_HOURS) * 100;
-      let plannedPercent = (h_planned / TARGET_HOURS) * 100;
+        forecast_hours = planned_hours + completed_hours * pauses_correction
+      */
+      const forecast_hours = planned_hours + completed_hours * PAUSES_CORRECTION;
+
+      const expected_hours =
+        COMMITMENT_HOURS * passed_days / interval_duration_days;
+
+      const total = completed_hours + planned_hours;
+
+      let workedPercent = (completed_hours / COMMITMENT_HOURS) * 100;
+      let plannedPercent = (planned_hours / COMMITMENT_HOURS) * 100;
 
       if (workedPercent > 100) {
         workedPercent = 100;
@@ -721,14 +736,16 @@
         plannedPercent = 100 - workedPercent;
       }
 
-      const totalPercent = (total / TARGET_HOURS) * 100;
+      const totalPercent = (total / COMMITMENT_HOURS) * 100;
 
       document.getElementById('result').classList.add('visible');
 
-      document.getElementById('workedHours').textContent = formatHours(h_done);
-      document.getElementById('plannedHours').textContent = formatHours(h_planned);
-      document.getElementById('forecastHours').textContent = formatHours(h_forecast);
-      document.getElementById('expectedHours').textContent = formatHours(h_expected);
+      document.getElementById('workedHours').textContent = formatHours(completed_hours);
+      document.getElementById('plannedHours').textContent = formatHours(planned_hours);
+      document.getElementById('forecastHours').textContent = formatHours(forecast_hours);
+      document.getElementById('expectedHours').textContent = formatHours(expected_hours);
+      document.getElementById('leftToCommitHours').textContent =
+        formatHours(Math.max(left_to_commit_hours, 0));
 
       document.getElementById('progressWorked').style.width = workedPercent + '%';
       document.getElementById('progressPlanned').style.width = plannedPercent + '%';
@@ -736,35 +753,37 @@
       document.getElementById('progressText').textContent = totalPercent.toFixed(1) + '%';
 
       /*
-        Условия статуса:
+        Логика статусов по вашей C++-схеме:
 
-        h_done >= 80
-          Выполнил план, синий
+        if (completed_hours >= commitment_hours)
+          kCommitCompleted
 
-        h_max * d_rest + h_done < 80
-          Не выполнит план, красный
+        if (left_to_commit_hours > max_allowed_hours * left_days)
+          kCommitCannotBeCompleted
 
-        d_passed <= 3 && h_forecast < 30
-          Запланируй слоты, серый
+        if (passed_days < plan_slots_days && forecast_hours < plan_slots_threshold_hours)
+          kPlanSlots
 
-        h_forecast >= h_expected * 0.9 && h_forecast < 80
-          Все хорошо, зеленый
+        if (forecast_hours > expected_hours * expected_hours_correction)
+          kEverythingIsOk
 
-        h_forecast < h_expected * 0.9 && h_forecast >= h_expected * 0.6
-          Надо поднажать, желтый
+        return kTryHarder
       */
-      if (h_done >= TARGET_HOURS) {
+      if (completed_hours >= COMMITMENT_HOURS) {
         setStatus('Выполнил план', 'blue');
-      } else if (H_MAX * d_rest + h_done < TARGET_HOURS) {
+      } else if (left_to_commit_hours > MAX_ALLOWED_HOURS * left_days) {
         setStatus('Не выполнит план', 'red');
-      } else if (d_passed <= 3 && h_forecast < 30) {
+      } else if (
+        passed_days < PLAN_SLOTS_DAYS &&
+        forecast_hours < PLAN_SLOTS_THRESHOLD_HOURS
+      ) {
         setStatus('Запланируй слоты', 'gray');
-      } else if (h_forecast >= h_expected * 0.9 && h_forecast < TARGET_HOURS) {
+      } else if (
+        forecast_hours > expected_hours * EXPECTED_HOURS_CORRECTION
+      ) {
         setStatus('Все хорошо', 'green');
-      } else if (h_forecast < h_expected * 0.9 && h_forecast >= h_expected * 0.6) {
-        setStatus('Надо поднажать', 'yellow');
       } else {
-        setStatus('Высокий риск не выполнить план', 'red');
+        setStatus('Надо поднажать', 'yellow');
       }
     }
 
@@ -783,6 +802,7 @@
       document.getElementById('plannedHours').textContent = '0';
       document.getElementById('forecastHours').textContent = '0';
       document.getElementById('expectedHours').textContent = '0';
+      document.getElementById('leftToCommitHours').textContent = '80';
 
       document.getElementById('progressWorked').style.width = '0%';
       document.getElementById('progressPlanned').style.width = '0%';
